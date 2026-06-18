@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="generator" content="TraceLens {{ tool_version }}">
+  <meta name="robots" content="noindex, nofollow">
+  <title>TraceLens report — {{ username }}</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --panel: #171a23;
+      --panel-2: #1d2130;
+      --border: #2a2f3e;
+      --text: #e6e8ee;
+      --muted: #9aa3b2;
+      --found: #36c98b;
+      --possible: #e8b339;
+      --rejected: #6b7280;
+      --blocked: #c084fc;
+      --error: #ef5350;
+      --accent: #5b8cff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    header.page { border-bottom: 1px solid var(--border); padding-bottom: 1.25rem; margin-bottom: 1.5rem; }
+    header.page h1 { margin: 0 0 .25rem; font-size: 1.7rem; letter-spacing: -.01em; }
+    header.page .subject { color: var(--accent); }
+    .meta { color: var(--muted); font-size: .85rem; display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; margin-top: .5rem; }
+    .meta code { color: var(--text); background: var(--panel-2); padding: .05rem .35rem; border-radius: 4px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: .75rem; margin-bottom: 1.75rem; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: .85rem 1rem; }
+    .card .n { font-size: 1.6rem; font-weight: 700; }
+    .card .l { color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; }
+    .card.found .n { color: var(--found); }
+    .card.possible .n { color: var(--possible); }
+    .card.rejected .n { color: var(--rejected); }
+    .card.blocked .n { color: var(--blocked); }
+    .card.error .n { color: var(--error); }
+    h2 { font-size: 1.1rem; margin: 2rem 0 .85rem; padding-bottom: .4rem; border-bottom: 1px solid var(--border); }
+    section.ai { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem 1.25rem; }
+    section.ai .narrative { white-space: pre-wrap; }
+    .badge { display: inline-block; padding: .12rem .5rem; border-radius: 999px; font-size: .74rem; font-weight: 600; text-transform: capitalize; }
+    .badge.found { background: rgba(54,201,139,.15); color: var(--found); }
+    .badge.possible { background: rgba(232,179,57,.15); color: var(--possible); }
+    .badge.rejected { background: rgba(107,114,128,.18); color: #aeb6c4; }
+    .badge.blocked { background: rgba(192,132,252,.15); color: var(--blocked); }
+    .badge.error { background: rgba(239,83,80,.15); color: var(--error); }
+    .badge.unknown { background: rgba(107,114,128,.18); color: #aeb6c4; }
+    .cluster { border: 1px solid var(--border); border-radius: 8px; padding: .75rem .9rem; margin-bottom: .65rem; background: var(--panel-2); }
+    .cluster .label { font-weight: 600; }
+    .cluster .members { color: var(--muted); font-size: .85rem; margin-top: .25rem; }
+    .fp { color: var(--possible); }
+    table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+    thead th { text-align: left; color: var(--muted); font-weight: 600; font-size: .76rem; text-transform: uppercase; letter-spacing: .04em; padding: .5rem .6rem; border-bottom: 1px solid var(--border); }
+    tbody td { padding: .6rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tbody tr:hover { background: var(--panel); }
+    .conf-bar { position: relative; height: 7px; width: 90px; background: var(--panel-2); border-radius: 999px; overflow: hidden; }
+    .conf-bar > span { position: absolute; inset: 0 auto 0 0; border-radius: 999px; }
+    .conf-num { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .8rem; margin-left: .4rem; }
+    details.signals { margin-top: .35rem; }
+    details.signals summary { cursor: pointer; color: var(--muted); font-size: .8rem; }
+    .signal { font-size: .82rem; color: var(--muted); padding: .15rem 0; }
+    .signal .w { font-variant-numeric: tabular-nums; }
+    .signal .w.pos { color: var(--found); }
+    .signal .w.neg { color: var(--error); }
+    .evidence { font-size: .82rem; color: var(--muted); margin-top: .4rem; }
+    .evidence div { padding: .05rem 0; }
+    .evidence .k { color: #c3cad6; }
+    footer.page { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--border); color: var(--muted); font-size: .8rem; }
+    .src-name { font-weight: 600; }
+    .src-cat { color: var(--muted); font-size: .76rem; text-transform: capitalize; }
+    .url { word-break: break-all; }
+    @media print {
+      body { background: #fff; color: #111; }
+      .card, section.ai, .cluster { border-color: #ddd; background: #fafafa; }
+      a { color: #1a4fd0; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="page">
+    <h1>TraceLens report — <span class="subject">{{ username }}</span></h1>
+    <div class="meta">
+      <span>Generated <code>{{ generated_at }}</code></span>
+      <span>Engine <code>TraceLens {{ tool_version }}</code></span>
+      <span>Catalog <code>{{ catalog_version }}</code></span>
+      {% if duration_seconds is not none %}<span>Scan time <code>{{ "%.2f"|format(duration_seconds) }}s</code></span>{% endif %}
+      {% if scan_id %}<span>Scan ID <code>{{ scan_id }}</code></span>{% endif %}
+    </div>
+  </header>
+
+  <div class="cards">
+    <div class="card found"><div class="n">{{ summary.found }}</div><div class="l">Found</div></div>
+    <div class="card possible"><div class="n">{{ summary.possible }}</div><div class="l">Possible</div></div>
+    <div class="card rejected"><div class="n">{{ summary.rejected }}</div><div class="l">Rejected</div></div>
+    <div class="card blocked"><div class="n">{{ summary.blocked }}</div><div class="l">Blocked</div></div>
+    <div class="card error"><div class="n">{{ summary.error }}</div><div class="l">Errors</div></div>
+    <div class="card"><div class="n">{{ summary.total }}</div><div class="l">Sources</div></div>
+  </div>
+
+  {% if ai %}
+  <section class="ai">
+    <h2 style="margin-top:0;border:0;padding:0">AI verification{% if ai.provider %} <span class="src-cat">· {{ ai.provider }}{% if ai.model %} ({{ ai.model }}){% endif %}</span>{% endif %}</h2>
+    {% if ai.summary %}<div class="narrative">{{ ai.summary }}</div>{% endif %}
+    {% if ai.clusters %}
+      <h2>Identity clusters</h2>
+      {% for c in ai.clusters %}
+      <div class="cluster">
+        <div class="label">{{ c.label }} <span class="conf-num">confidence {{ "%.2f"|format(c.confidence) }}</span></div>
+        <div class="members">Members: {{ c.members | join(", ") }}</div>
+        {% if c.rationale %}<div class="members">{{ c.rationale }}</div>{% endif %}
+      </div>
+      {% endfor %}
+    {% endif %}
+    {% if ai.false_positives %}
+      <h2>Likely false positives</h2>
+      <ul>
+      {% for fp in ai.false_positives %}
+        <li class="fp"><strong>{{ fp.source_id }}</strong> — {{ fp.reason }}{% if fp.confidence is not none %} <span class="conf-num">(confidence {{ "%.2f"|format(fp.confidence) }})</span>{% endif %}</li>
+      {% endfor %}
+      </ul>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <h2>Sources ({{ summary.total }})</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Source</th>
+        <th>Status</th>
+        <th>Confidence</th>
+        <th>Profile</th>
+        <th>Evidence</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for r in results %}
+      <tr>
+        <td>
+          <div class="src-name">{{ r.source_name }}</div>
+          <div class="src-cat">{{ r.category }}</div>
+        </td>
+        <td><span class="badge {{ r.status }}">{{ r.status }}</span></td>
+        <td>
+          <div style="display:flex;align-items:center">
+            <div class="conf-bar"><span style="width:{{ (r.confidence * 100) | round(0, 'floor') }}%;background:{{ r.confidence_color }}"></span></div>
+            <span class="conf-num">{{ "%.2f"|format(r.confidence) }}</span>
+          </div>
+          {% if r.signals %}
+          <details class="signals">
+            <summary>{{ r.signals | length }} signal{{ "s" if r.signals | length != 1 else "" }}</summary>
+            {% for s in r.signals %}
+            <div class="signal">
+              <span class="w {{ 'pos' if s.weight >= 0 else 'neg' }}">{{ "%+.2f"|format(s.weight) }}</span>
+              · {{ s.reason }}
+            </div>
+            {% endfor %}
+          </details>
+          {% endif %}
+        </td>
+        <td class="url">{% if r.profile_href %}<a href="{{ r.profile_href }}" rel="noreferrer noopener">{{ r.profile_url }}</a>{% else %}{{ r.profile_url }}{% endif %}</td>
+        <td>
+          {% if r.evidence %}
+          <div class="evidence">
+            {% if r.evidence.title %}<div><span class="k">Title:</span> {{ r.evidence.title }}</div>{% endif %}
+            {% if r.evidence.final_url and r.evidence.final_url != r.profile_url %}<div><span class="k">Final URL:</span> {% if r.evidence.final_href %}<a href="{{ r.evidence.final_href }}">{{ r.evidence.final_url }}</a>{% else %}{{ r.evidence.final_url }}{% endif %}</div>{% endif %}
+            {% if r.evidence.http_status %}<div><span class="k">HTTP:</span> {{ r.evidence.http_status }}</div>{% endif %}
+            {% if r.evidence.content_sha256 %}<div><span class="k">SHA-256:</span> <code>{{ r.evidence.content_sha256[:16] }}…</code></div>{% endif %}
+            {% if r.evidence.screenshot_href %}<div><span class="k">Screenshot:</span> <a href="{{ r.evidence.screenshot_href }}">view</a></div>{% endif %}
+            {% if r.evidence.elapsed_ms is not none %}<div><span class="k">Latency:</span> {{ r.evidence.elapsed_ms }} ms</div>{% endif %}
+          </div>
+          {% else %}
+          <span class="src-cat">—</span>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <footer class="page">
+    <p>Generated by <strong>TraceLens {{ tool_version }}</strong>, an evidence-grade username intelligence tool.</p>
+    <p>Acceptable use: TraceLens is intended for legitimate investigation, trust &amp; safety, fraud prevention,
+       threat intelligence, journalism, brand protection, and authorized security work. It must not be used for
+       harassment, stalking, doxxing, illegal surveillance, credential abuse, or evading access controls.
+       Confidence scores and AI assessments are investigative aids, not proof of identity — corroborate before acting.</p>
+  </footer>
+</div>
+</body>
+</html>

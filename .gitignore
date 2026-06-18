@@ -1,0 +1,29 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+
+# Local outputs and sensitive investigation artifacts.
+reports/
+evidence/
+screenshots/
+traces/
+data/local/
+
+# External reference repos. These are useful for research, but not vendored.
+references/sherlock/
+
+# Local secrets/config.
+.env
+.env.*
+!.env.example
