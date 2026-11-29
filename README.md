@@ -2,7 +2,7 @@
 
 # 🔎 TraceLens
 
-### Evidence-grade username intelligence — OSINT that scores, explains, and defends every match.
+### Username OSINT with confidence scores and source evidence
 
 **Find a username across the web, then answer the hard questions discovery tools ignore:
 is it really the same person, why is this match high or low confidence, which sources are
